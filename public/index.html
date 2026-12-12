@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WKU 공고 보드 · 장학금 · 대회 · 봉사</title>
+    <meta
+      name="description"
+      content="교내·교외 장학금, 상금 대회, 프로그램, 봉사활동, 경연 마감일을 한눈에 모아보는 개방형 TODO 보드"
+    />
+    <link
+      rel="stylesheet"
+      as="style"
+      crossorigin
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="header">
+        <div class="header-main">
+          <div class="brand-row">
+            <span class="brand-dot" aria-hidden="true"></span>
+            <h1>WKU 공고 보드</h1>
+          </div>
+          <p class="subtitle">교내·교외 장학금, 대회, 프로그램, 봉사활동 마감 트래커</p>
+        </div>
+        <div class="stats" aria-live="polite">
+          <span class="stat-pill stat-active">진행 중 <strong id="activeCount">0</strong></span>
+          <span class="stat-pill stat-done">마감·완료 <strong id="doneCount">0</strong></span>
+        </div>
+      </header>
+
+      <section class="composer-card" aria-label="새 공고 등록">
+        <form id="addForm" class="composer-form" novalidate>
+          <div class="composer-row composer-title-row">
+            <input
+              id="titleInput"
+              name="title"
+              type="text"
+              placeholder="공고 제목을 입력하세요 (예: 2026 교내 창업 경진대회)"
+              maxlength="200"
+              required
+              autocomplete="off"
+            />
+          </div>
+          <div class="composer-row composer-meta-row">
+            <div class="field-group field-url">
+              <label for="urlInput" class="sr-only">원문 공고 링크</label>
+              <svg class="field-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path
+                  d="M8.5 11.5L11.5 8.5M7 13L5.5 14.5C4.12 15.88 4.12 18.12 5.5 19.5M13 7L14.5 5.5C15.88 4.12 15.88 1.88 14.5 0.5"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  transform="translate(0 0) scale(0.88) translate(1.2 1.2)"
+                />
+                <path
+                  d="M8.3 11.7a3.2 3.2 0 0 0 4.5 0l2.4-2.4a3.2 3.2 0 0 0-4.5-4.5L9.5 6"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                />
+                <path
+                  d="M11.7 8.3a3.2 3.2 0 0 0-4.5 0l-2.4 2.4a3.2 3.2 0 1 0 4.5 4.5L10.5 14"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                />
+              </svg>
+              <input
+                id="urlInput"
+                name="url"
+                type="url"
+                placeholder="원문 공고 링크 (https://...)"
+                maxlength="2000"
+                required
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="field-group field-date">
+              <label for="dateInput" class="sr-only">마감 일자</label>
+              <input id="dateInput" name="date" type="date" required aria-label="마감 일자" />
+            </div>
+
+            <div class="field-group field-time">
+              <label for="timeInput" class="sr-only">마감 시간</label>
+              <input id="timeInput" name="time" type="time" value="23:59" required aria-label="마감 시간" />
+            </div>
+
+            <button type="submit" class="btn-primary" id="submitBtn">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M10 4.5v11M4.5 10h11" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              </svg>
+              <span>등록</span>
+            </button>
+          </div>
+          <p id="formError" class="form-error" role="alert" hidden></p>
+        </form>
+      </section>
+
+      <section class="board-card" aria-label="공고 목록">
+        <div id="loadingState" class="empty-state">목록을 불러오는 중...</div>
+
+        <div id="emptyState" class="empty-state" hidden>
+          <div class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <rect x="4" y="4" width="16" height="16" rx="4" stroke="currentColor" stroke-width="1.6" />
+              <path d="M8.5 12.2l2.3 2.3 4.8-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <p class="empty-title">등록된 공고가 아직 없습니다</p>
+          <p class="empty-desc">위 입력창에 장학금, 대회, 프로그램 공고를 등록해 보세요.</p>
+        </div>
+
+        <ul id="activeList" class="todo-list" aria-label="진행 중인 공고"></ul>
+
+        <div id="doneDivider" class="section-divider" hidden>
+          <span>마감 · 완료됨</span>
+          <span class="divider-count" id="dividerCount">0</span>
+        </div>
+
+        <ul id="doneList" class="todo-list todo-list-done" aria-label="마감 및 완료된 공고"></ul>
+      </section>
+
+      <footer class="footer">
+        <span>누구나 자유롭게 공고를 등록하고 체크할 수 있는 개방형 보드</span>
+        <span class="footer-sep">·</span>
+        <span>기준 시간: KST (한국 표준시)</span>
+      </footer>
+    </main>
+
+    <dialog id="editDialog" class="modal">
+      <form id="editForm" method="dialog" class="modal-content" novalidate>
+        <div class="modal-header">
+          <h2>공고 수정</h2>
+          <button type="button" class="icon-btn" id="closeDialogBtn" aria-label="닫기">
+            <svg viewBox="0 0 20 20" fill="none">
+              <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+
+        <input type="hidden" id="editId" />
+
+        <div class="modal-field">
+          <label for="editTitle">제목</label>
+          <input id="editTitle" type="text" maxlength="200" required />
+        </div>
+
+        <div class="modal-field">
+          <label for="editUrl">원문 공고 링크</label>
+          <input id="editUrl" type="url" maxlength="2000" required />
+        </div>
+
+        <div class="modal-field-row">
+          <div class="modal-field">
+            <label for="editDate">마감 일자</label>
+            <input id="editDate" type="date" required />
+          </div>
+          <div class="modal-field">
+            <label for="editTime">마감 시간</label>
+            <input id="editTime" type="time" required />
+          </div>
+        </div>
+
+        <p id="editError" class="form-error" role="alert" hidden></p>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost" id="cancelEditBtn">취소</button>
+          <button type="submit" class="btn-primary">저장</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
