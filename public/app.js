@@ -32,7 +32,20 @@ const els = {
   closeDialogBtn: document.getElementById('closeDialogBtn'),
   cancelEditBtn: document.getElementById('cancelEditBtn'),
   toast: document.getElementById('toast'),
+  tagRecommendationInput: document.getElementById('tagRecommendationInput'),
+  tagGradeInput: document.getElementById('tagGradeInput'),
+  editTagRecommendation: document.getElementById('editTagRecommendation'),
+  editTagGrade: document.getElementById('editTagGrade'),
 };
+
+const TAG_CLASS = { '추천서': 'tag-recommendation', '학점': 'tag-grade' };
+
+function selectedTags(recEl, gradeEl) {
+  const tags = [];
+  if (recEl.checked) tags.push('추천서');
+  if (gradeEl.checked) tags.push('학점');
+  return tags;
+}
 
 function getKstParts(date) {
   const formatter = new Intl.DateTimeFormat('en-CA', {
@@ -183,6 +196,14 @@ function createItemElement({ item, deadlineMs, isExpired }, nowMs) {
   linkText.textContent = item.title;
 
   link.appendChild(linkText);
+
+  for (const tag of Array.isArray(item.tags) ? item.tags : []) {
+    const pill = document.createElement('span');
+    pill.className = `tag-pill ${TAG_CLASS[tag] || ''}`;
+    pill.textContent = tag;
+    pill.title = tag === '추천서' ? '추천서가 필요한 공고' : '학점 제한이 있는 공고';
+    link.appendChild(pill);
+  }
   link.insertAdjacentHTML(
     'beforeend',
     `<svg class="external-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -315,7 +336,7 @@ async function handleAddSubmit(event) {
     const res = await fetch('/api/items', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title, url, deadline }),
+      body: JSON.stringify({ title, url, deadline, tags: selectedTags(els.tagRecommendationInput, els.tagGradeInput) }),
     });
     const data = await res.json();
     if (!res.ok) {
@@ -324,6 +345,8 @@ async function handleAddSubmit(event) {
     state.items.push(data.item);
     els.titleInput.value = '';
     els.urlInput.value = '';
+    els.tagRecommendationInput.checked = false;
+    els.tagGradeInput.checked = false;
     render();
     showToast('새 공고가 등록되었습니다.');
     els.titleInput.focus();
@@ -382,6 +405,9 @@ function openEditModal(item) {
   const p = getKstParts(new Date(item.deadline));
   els.editDate.value = `${p.year}-${p.month}-${p.day}`;
   els.editTime.value = `${p.hour}:${p.minute}`;
+  const tags = Array.isArray(item.tags) ? item.tags : [];
+  els.editTagRecommendation.checked = tags.includes('추천서');
+  els.editTagGrade.checked = tags.includes('학점');
   els.editDialog.showModal();
 }
 
@@ -407,7 +433,7 @@ async function handleEditSubmit(event) {
     const res = await fetch(`/api/items/${encodeURIComponent(id)}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title, url, deadline }),
+      body: JSON.stringify({ title, url, deadline, tags: selectedTags(els.editTagRecommendation, els.editTagGrade) }),
     });
     const data = await res.json();
     if (!res.ok) {

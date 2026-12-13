@@ -98,6 +98,11 @@
               <span>등록</span>
             </button>
           </div>
+          <div class="tag-picker" aria-label="태그 선택">
+            <span class="tag-picker-label">태그</span>
+            <label class="tag-check"><input type="checkbox" id="tagRecommendationInput" value="추천서" /><span class="tag-pill tag-recommendation">추천서</span></label>
+            <label class="tag-check"><input type="checkbox" id="tagGradeInput" value="학점" /><span class="tag-pill tag-grade">학점</span></label>
+          </div>
           <p id="formError" class="form-error" role="alert" hidden></p>
         </form>
       </section>
@@ -164,6 +169,14 @@
           <div class="modal-field">
             <label for="editTime">마감 시간</label>
             <input id="editTime" type="time" required />
+          </div>
+        </div>
+
+        <div class="modal-field">
+          <label>태그</label>
+          <div class="tag-picker">
+            <label class="tag-check"><input type="checkbox" id="editTagRecommendation" value="추천서" /><span class="tag-pill tag-recommendation">추천서</span></label>
+            <label class="tag-check"><input type="checkbox" id="editTagGrade" value="학점" /><span class="tag-pill tag-grade">학점</span></label>
           </div>
         </div>
 

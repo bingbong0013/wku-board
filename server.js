@@ -95,6 +95,15 @@ function normalizeDeadline(input) {
   return new Date(ms).toISOString();
 }
 
+const ALLOWED_TAGS = ['추천서', '학점'];
+
+function normalizeTags(input) {
+  if (input === undefined) return [];
+  if (!Array.isArray(input)) return null;
+  const tags = [...new Set(input.filter((t) => ALLOWED_TAGS.includes(t)))];
+  return tags.length === input.length ? tags : null;
+}
+
 function sortItems(items, nowMs = Date.now()) {
   const active = [];
   const inactive = [];
@@ -126,7 +135,7 @@ app.get('/api/items', async (_req, res, next) => {
   try {
     const items = await readItems();
     res.json({
-      items: sortItems(items),
+      items: sortItems(items).map((item) => ({ ...item, tags: Array.isArray(item.tags) ? item.tags : [] })),
       serverTime: new Date().toISOString(),
     });
   } catch (err) {
@@ -139,6 +148,7 @@ app.post('/api/items', async (req, res, next) => {
     const title = typeof req.body?.title === 'string' ? req.body.title.trim() : '';
     const deadline = normalizeDeadline(req.body?.deadline);
     const url = normalizeUrl(req.body?.url);
+    const tags = normalizeTags(req.body?.tags);
 
     if (!title || title.length > 200) {
       return res.status(400).json({ error: '제목을 1~200자 이내로 입력해 주세요.' });
@@ -149,6 +159,9 @@ app.post('/api/items', async (req, res, next) => {
     if (!url || url.length > 2000) {
       return res.status(400).json({ error: '올바른 원문 공고 링크(http/https)를 입력해 주세요.' });
     }
+    if (tags === null) {
+      return res.status(400).json({ error: '태그는 추천서, 학점 중에서만 선택할 수 있습니다.' });
+    }
 
     const newItem = await enqueue(async () => {
       const items = await readItems();
@@ -157,6 +170,7 @@ app.post('/api/items', async (req, res, next) => {
         title,
         deadline,
         url,
+        tags,
         completed: false,
         createdAt: new Date().toISOString(),
       };
@@ -198,6 +212,14 @@ app.patch('/api/items/:id', async (req, res, next) => {
         return res.status(400).json({ error: '올바른 원문 공고 링크(http/https)를 입력해 주세요.' });
       }
       updates.url = url;
+    }
+
+    if (req.body?.tags !== undefined) {
+      const tags = normalizeTags(req.body.tags);
+      if (tags === null) {
+        return res.status(400).json({ error: '태그는 추천서, 학점 중에서만 선택할 수 있습니다.' });
+      }
+      updates.tags = tags;
     }
 
     if (req.body?.completed !== undefined) {
