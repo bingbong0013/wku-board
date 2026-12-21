@@ -771,10 +771,20 @@ body {
   .todo-right {
     width: 100%;
     justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .deadline-wrap {
+    flex-wrap: wrap;
+    white-space: normal;
+    min-width: 0;
   }
 
   .row-actions {
     opacity: 1;
+    flex-shrink: 0;
+    margin-left: auto;
   }
 
   .modal-field-row {
@@ -1074,3 +1084,4 @@ body {
     height: 42px;
   }
 }
+
