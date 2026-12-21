@@ -1017,11 +1017,15 @@ body {
   height: 32px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  padding: 0 6px;
+  padding: 0 8px;
   font-size: 0.8rem;
   font-weight: 600;
   color: var(--text-secondary);
   background: var(--surface);
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  text-align: center;
   font-family: inherit;
   cursor: pointer;
 }

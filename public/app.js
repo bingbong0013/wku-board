@@ -271,7 +271,7 @@ function createItemElement({ item, deadlineMs }, section, nowMs) {
   linkText.textContent = item.title;
   link.appendChild(linkText);
 
-  for (const tag of Array.isArray(item.tags) ? item.tags : []) {
+  for (const tag of item.category === 'scholarship' && Array.isArray(item.tags) ? item.tags : []) {
     const pill = document.createElement('span');
     pill.className = `tag-pill ${TAG_CLASS[tag] || ''}`;
     pill.textContent = tag;
@@ -348,7 +348,7 @@ function createItemElement({ item, deadlineMs }, section, nowMs) {
 function syncComposerCategory() {
   const isSurvey = els.categoryInput.value === 'survey';
   els.announcementField.hidden = !isSurvey;
-  els.tagPicker.hidden = isSurvey;
+  els.tagPicker.hidden = els.categoryInput.value !== 'scholarship';
 }
 
 function setCategory(category, { updateHash = true } = {}) {
@@ -488,7 +488,7 @@ async function handleAddSubmit(event) {
         url,
         deadline,
         announcementDate,
-        tags: category === 'survey' ? [] : selectedTags(els.tagRecommendationInput, els.tagGradeInput),
+        tags: category === 'scholarship' ? selectedTags(els.tagRecommendationInput, els.tagGradeInput) : [],
       }),
     });
     const data = await res.json();
@@ -563,7 +563,7 @@ async function deleteItem(item) {
 function syncEditCategory() {
   const isSurvey = els.editCategory.value === 'survey';
   els.editSurveyFields.hidden = !isSurvey;
-  els.editTagField.hidden = isSurvey;
+  els.editTagField.hidden = els.editCategory.value !== 'scholarship';
 }
 
 function openEditModal(item) {
@@ -607,7 +607,7 @@ async function handleEditSubmit(event) {
     category,
     url,
     deadline,
-    tags: category === 'survey' ? [] : selectedTags(els.editTagRecommendation, els.editTagGrade),
+    tags: category === 'scholarship' ? selectedTags(els.editTagRecommendation, els.editTagGrade) : [],
   };
   if (category === 'survey') {
     updates.status = els.editStatus.value;
