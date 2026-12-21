@@ -908,6 +908,15 @@ body {
 
 .category-tab[data-category='survey'] {
   flex: 1.7;
+  letter-spacing: 0.02em;
+}
+
+.tab-dot {
+  margin: 0 0.22em;
+  font-size: 1.35em;
+  font-weight: 800;
+  line-height: 1;
+  opacity: 0.55;
 }
 
 .category-tab:hover {
