@@ -99,6 +99,13 @@ function kstToday() {
   return `${p.year}-${p.month}-${p.day}`;
 }
 
+function setDefaultAnnouncementInput() {
+  // 발표 예정일 기본값: 마감일 7일 뒤 날짜를 미리 채워 둔다.
+  const base = els.dateInput.value ? new Date(`${els.dateInput.value}T00:00:00+09:00`) : new Date();
+  const p = getKstParts(new Date(base.getTime() + 7 * 24 * 60 * 60 * 1000));
+  els.announcementInput.value = `${p.year}-${p.month}-${p.day}`;
+}
+
 function setDefaultDateInput() {
   const nextWeek = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
   const p = getKstParts(nextWeek);
@@ -106,6 +113,7 @@ function setDefaultDateInput() {
   if (!els.timeInput.value) {
     els.timeInput.value = '23:59';
   }
+  setDefaultAnnouncementInput();
 }
 
 function formatDeadlineDisplay(isoString) {
@@ -498,7 +506,7 @@ async function handleAddSubmit(event) {
     state.items.push(data.item);
     els.titleInput.value = '';
     els.urlInput.value = '';
-    els.announcementInput.value = '';
+    setDefaultAnnouncementInput();
     els.tagRecommendationInput.checked = false;
     els.tagGradeInput.checked = false;
     setCategory(category);
