@@ -972,9 +972,8 @@ body {
   flex-wrap: wrap;
 }
 
-.announcement-field[hidden],
-.tag-picker[hidden] {
-  display: none;
+[hidden] {
+  display: none !important;
 }
 
 .announcement-field label {

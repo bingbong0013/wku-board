@@ -578,7 +578,13 @@ function openEditModal(item) {
   els.editDate.value = `${p.year}-${p.month}-${p.day}`;
   els.editTime.value = `${p.hour}:${p.minute}`;
   els.editStatus.value = effectiveStatus(item) || 'active';
-  els.editAnnouncement.value = item.announcementDate || '';
+  if (item.announcementDate) {
+    els.editAnnouncement.value = item.announcementDate;
+  } else {
+    // 발표 예정일이 비어 있으면 마감일 7일 뒤 날짜를 미리 채워 둔다.
+    const ap = getKstParts(new Date(new Date(item.deadline).getTime() + 7 * 24 * 60 * 60 * 1000));
+    els.editAnnouncement.value = `${ap.year}-${ap.month}-${ap.day}`;
+  }
   const tags = Array.isArray(item.tags) ? item.tags : [];
   els.editTagRecommendation.checked = tags.includes('추천서');
   els.editTagGrade.checked = tags.includes('학점');
