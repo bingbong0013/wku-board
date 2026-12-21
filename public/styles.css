@@ -868,3 +868,224 @@ body {
 .todo-item.is-inactive .tag-pill {
   opacity: 0.65;
 }
+
+/* Category tabs */
+.category-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 16px;
+  padding: 5px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.category-tab {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.category-tab[data-category='survey'] {
+  flex: 1.7;
+}
+
+.category-tab:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.category-tab.is-current {
+  background: var(--text);
+  color: #ffffff;
+}
+
+.tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.category-tab.is-current .tab-count {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+/* Composer category / announcement fields */
+.composer-meta-row {
+  grid-template-columns: 150px minmax(220px, 1fr) 156px 132px auto;
+}
+
+.field-category select,
+.modal-field select {
+  width: 100%;
+  height: 38px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text);
+  background: #fbfcfd;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.field-category select:focus,
+.modal-field select:focus {
+  outline: none;
+  background: var(--surface);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.composer-extra-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.announcement-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.announcement-field[hidden],
+.tag-picker[hidden] {
+  display: none;
+}
+
+.announcement-field label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.announcement-field input {
+  height: 34px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0 10px;
+  font-size: 0.85rem;
+  color: var(--text);
+  background: #fbfcfd;
+  font-family: inherit;
+}
+
+.announcement-field input:focus {
+  outline: none;
+  background: var(--surface);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.field-hint {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+/* Survey status select */
+.status-select {
+  flex-shrink: 0;
+  height: 32px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--surface);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.status-select:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.status-select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.todo-item.is-waiting {
+  background: #fffdf5;
+}
+
+.todo-item.is-waiting:hover {
+  background: #fffbeb;
+}
+
+.dday-badge.waiting {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.announcement-text {
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--warning);
+  white-space: nowrap;
+}
+
+.todo-item.is-inactive .announcement-text {
+  color: var(--text-muted);
+}
+
+@media (max-width: 900px) {
+  .composer-meta-row {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .field-category {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .category-tab {
+    font-size: 0.85rem;
+    padding: 0 4px;
+  }
+
+  .status-select {
+    height: 36px;
+    font-size: 0.85rem;
+  }
+
+  .field-category select,
+  .modal-field select,
+  .announcement-field input {
+    font-size: 16px;
+    height: 42px;
+  }
+}

@@ -4,10 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#f7f8fa" />
-    <title>WKU 공고 보드 · 장학금 · 대회 · 봉사</title>
+    <title>WKU 공고 보드 · 공모전 · 장학금 · 설문·추첨·퀴즈</title>
     <meta
       name="description"
-      content="교내·교외 장학금, 상금 대회, 프로그램, 봉사활동, 경연 마감일을 한눈에 모아보는 개방형 TODO 보드"
+      content="공모전, 장학금, 설문·추첨·퀴즈 마감일과 당첨자 발표 예정일을 한눈에 모아보는 개방형 TODO 보드"
     />
     <link
       rel="stylesheet"
@@ -25,13 +25,16 @@
             <span class="brand-dot" aria-hidden="true"></span>
             <h1>WKU 공고 보드</h1>
           </div>
-          <p class="subtitle">교내·교외 장학금, 대회, 프로그램, 봉사활동 마감 트래커</p>
+          <p class="subtitle">공모전 · 장학금 · 설문·추첨·퀴즈 마감과 발표 트래커</p>
         </div>
-        <div class="stats" aria-live="polite">
-          <span class="stat-pill stat-active">진행 중 <strong id="activeCount">0</strong></span>
-          <span class="stat-pill stat-done">마감·완료 <strong id="doneCount">0</strong></span>
-        </div>
+        <div class="stats" id="stats" aria-live="polite"></div>
       </header>
+
+      <nav class="category-tabs" aria-label="분류 메뉴" role="tablist">
+        <button type="button" class="category-tab" role="tab" data-category="contest">공모전 <span class="tab-count" data-count-for="contest">0</span></button>
+        <button type="button" class="category-tab" role="tab" data-category="scholarship">장학금 <span class="tab-count" data-count-for="scholarship">0</span></button>
+        <button type="button" class="category-tab" role="tab" data-category="survey">설문·추첨·퀴즈 <span class="tab-count" data-count-for="survey">0</span></button>
+      </nav>
 
       <section class="composer-card" aria-label="새 공고 등록">
         <form id="addForm" class="composer-form" novalidate>
@@ -47,6 +50,14 @@
             />
           </div>
           <div class="composer-row composer-meta-row">
+            <div class="field-group field-category">
+              <label for="categoryInput" class="sr-only">분류</label>
+              <select id="categoryInput" name="category" aria-label="분류">
+                <option value="contest">공모전</option>
+                <option value="scholarship">장학금</option>
+                <option value="survey">설문·추첨·퀴즈</option>
+              </select>
+            </div>
             <div class="field-group field-url">
               <label for="urlInput" class="sr-only">원문 공고 링크</label>
               <svg class="field-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
@@ -98,10 +109,17 @@
               <span>등록</span>
             </button>
           </div>
-          <div class="tag-picker" aria-label="태그 선택">
+          <div class="composer-row composer-extra-row">
+          <div class="announcement-field" id="announcementField" hidden>
+            <label for="announcementInput">당첨자 발표 예정일</label>
+            <input id="announcementInput" name="announcementDate" type="date" aria-label="당첨자 발표 예정일" />
+            <span class="field-hint">모르면 비워두세요. 날짜가 지나면 발표완료로 자동 이동합니다.</span>
+          </div>
+          <div class="tag-picker" id="tagPicker" aria-label="태그 선택">
             <span class="tag-picker-label">태그</span>
             <label class="tag-check"><input type="checkbox" id="tagRecommendationInput" value="추천서" /><span class="tag-pill tag-recommendation">추천서</span></label>
             <label class="tag-check"><input type="checkbox" id="tagGradeInput" value="학점" /><span class="tag-pill tag-grade">학점</span></label>
+          </div>
           </div>
           <p id="formError" class="form-error" role="alert" hidden></p>
         </form>
@@ -118,17 +136,10 @@
             </svg>
           </div>
           <p class="empty-title">등록된 공고가 아직 없습니다</p>
-          <p class="empty-desc">위 입력창에 장학금, 대회, 프로그램 공고를 등록해 보세요.</p>
+          <p class="empty-desc">위 입력창에 새 공고를 등록해 보세요.</p>
         </div>
 
-        <ul id="activeList" class="todo-list" aria-label="진행 중인 공고"></ul>
-
-        <div id="doneDivider" class="section-divider" hidden>
-          <span>마감 · 완료됨</span>
-          <span class="divider-count" id="dividerCount">0</span>
-        </div>
-
-        <ul id="doneList" class="todo-list todo-list-done" aria-label="마감 및 완료된 공고"></ul>
+        <div id="sections"></div>
       </section>
 
       <footer class="footer">
@@ -157,6 +168,15 @@
         </div>
 
         <div class="modal-field">
+          <label for="editCategory">분류</label>
+          <select id="editCategory">
+            <option value="contest">공모전</option>
+            <option value="scholarship">장학금</option>
+            <option value="survey">설문·추첨·퀴즈</option>
+          </select>
+        </div>
+
+        <div class="modal-field">
           <label for="editUrl">원문 공고 링크</label>
           <input id="editUrl" type="url" maxlength="2000" required />
         </div>
@@ -172,7 +192,22 @@
           </div>
         </div>
 
-        <div class="modal-field">
+        <div class="modal-field-row" id="editSurveyFields" hidden>
+          <div class="modal-field">
+            <label for="editStatus">상태</label>
+            <select id="editStatus">
+              <option value="active">진행중</option>
+              <option value="waiting">발표대기</option>
+              <option value="announced">발표완료</option>
+            </select>
+          </div>
+          <div class="modal-field">
+            <label for="editAnnouncement">당첨자 발표 예정일</label>
+            <input id="editAnnouncement" type="date" />
+          </div>
+        </div>
+
+        <div class="modal-field" id="editTagField">
           <label>태그</label>
           <div class="tag-picker">
             <label class="tag-check"><input type="checkbox" id="editTagRecommendation" value="추천서" /><span class="tag-pill tag-recommendation">추천서</span></label>
