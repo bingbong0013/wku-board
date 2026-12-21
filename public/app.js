@@ -3,7 +3,7 @@ const KST_TZ = 'Asia/Seoul';
 const CATEGORIES = {
   contest: { label: '공모전', sections: ['active', 'done'] },
   scholarship: { label: '장학금', sections: ['active', 'done'] },
-  survey: { label: '설문·추첨·퀴즈', sections: ['active', 'waiting', 'announced'] },
+  survey: { label: '설문 · 추첨 · 퀴즈', sections: ['active', 'waiting', 'announced'] },
 };
 const SECTION_LABELS = {
   active: '진행중',
@@ -223,7 +223,7 @@ function createItemElement({ item, deadlineMs }, section, nowMs) {
   if (isInactive) li.classList.add('is-inactive');
   if (section === 'waiting') li.classList.add('is-waiting');
 
-  // Left control: checkbox for 공모전/장학금, status select for 설문·추첨·퀴즈
+  // Left control: checkbox for 공모전/장학금, status select for 설문 · 추첨 · 퀴즈
   if (item.category === 'survey') {
     const select = document.createElement('select');
     select.className = 'status-select';

@@ -97,7 +97,7 @@ function normalizeDeadline(input) {
 
 const ALLOWED_TAGS = ['추천서', '학점'];
 
-// Categories: contest(공모전) / scholarship(장학금) / survey(설문·추첨·퀴즈)
+// Categories: contest(공모전) / scholarship(장학금) / survey(설문 · 추첨 · 퀴즈)
 // Survey items use a 3-state status instead of the completed checkbox:
 // active(진행중) -> waiting(발표대기) -> announced(발표완료).
 // A waiting item whose announcementDate (YYYY-MM-DD, KST) has passed is
@@ -270,7 +270,7 @@ app.post('/api/items', async (req, res, next) => {
       return res.status(400).json({ error: '태그는 추천서, 학점 중에서만 선택할 수 있습니다.' });
     }
     if (category === null) {
-      return res.status(400).json({ error: '분류는 공모전, 장학금, 설문·추첨·퀴즈 중에서 선택해 주세요.' });
+      return res.status(400).json({ error: '분류는 공모전, 장학금, 설문 · 추첨 · 퀴즈 중에서 선택해 주세요.' });
     }
     if (announcementDate === undefined) {
       return res.status(400).json({ error: '발표 예정일은 YYYY-MM-DD 형식으로 입력해 주세요.' });
@@ -350,7 +350,7 @@ app.patch('/api/items/:id', async (req, res, next) => {
 
     if (req.body?.category !== undefined) {
       if (!CATEGORIES.includes(req.body.category)) {
-        return res.status(400).json({ error: '분류는 공모전, 장학금, 설문·추첨·퀴즈 중에서 선택해 주세요.' });
+        return res.status(400).json({ error: '분류는 공모전, 장학금, 설문 · 추첨 · 퀴즈 중에서 선택해 주세요.' });
       }
       updates.category = req.body.category;
     }
