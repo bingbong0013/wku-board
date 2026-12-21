@@ -311,12 +311,6 @@ function createItemElement({ item, deadlineMs }, section, nowMs) {
 
   deadlineWrap.append(badgeEl, deadlineText);
 
-  if (item.category === 'survey' && item.announcementDate) {
-    const announcementText = document.createElement('span');
-    announcementText.className = 'announcement-text';
-    announcementText.textContent = `발표 예정 ${formatAnnouncementDisplay(item.announcementDate)}`;
-    deadlineWrap.appendChild(announcementText);
-  }
 
   const actionsDiv = document.createElement('div');
   actionsDiv.className = 'row-actions';

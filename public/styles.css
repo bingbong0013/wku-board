@@ -1050,16 +1050,7 @@ body {
   color: var(--warning);
 }
 
-.announcement-text {
-  font-size: 0.8125rem;
-  font-variant-numeric: tabular-nums;
-  color: var(--warning);
-  white-space: nowrap;
-}
 
-.todo-item.is-inactive .announcement-text {
-  color: var(--text-muted);
-}
 
 @media (max-width: 900px) {
   .composer-meta-row {
